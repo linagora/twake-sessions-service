@@ -3,7 +3,7 @@ import { createHandler } from '../src/handler.js';
 import { createLogger } from '../src/logger.js';
 
 const logger = createLogger('silent');
-const properties = { headers: {} };
+const properties = { exchange: 'auth', routingKey: 'user.deleted', headers: {} };
 
 function setup(field = 'email') {
   const llng = { endSessions: vi.fn().mockResolvedValue(1) };
