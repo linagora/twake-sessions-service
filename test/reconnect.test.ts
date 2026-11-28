@@ -22,6 +22,7 @@ const { channel, connection } = vi.hoisted(() => {
 vi.mock('amqplib', () => ({ default: { connect: vi.fn().mockResolvedValue(connection) } }));
 
 import { RabbitMQClient, silentLogger } from '@linagora/rabbitmq-client';
+import { createLiveness } from '../src/liveness.js';
 
 function closeChannel() {
   const [, onClose] = channel.on.mock.calls.findLast(([event]) => event === 'close')!;
@@ -40,6 +41,7 @@ describe('RabbitMQ reconnection', () => {
 
   it('consumes again when a queue is missing while subscriptions are restored', async () => {
     const client = new RabbitMQClient({ url: 'amqp://broker', connectionRetryDelay: 10, logger: silentLogger });
+    const isAlive = createLiveness(() => client.isConnected(), 60_000);
     await client.init();
     await client.subscribe('auth', 'user.deleted', 'sessions-service.user-deleted', vi.fn());
     channel.consume.mockClear();
@@ -56,6 +58,24 @@ describe('RabbitMQ reconnection', () => {
     expect(channel.consume).toHaveBeenCalledWith('sessions-service.user-deleted', expect.any(Function), {
       noAck: false,
     });
+    expect(isAlive()).toBe(true);
     await client.close();
+  });
+});
+
+describe('createLiveness', () => {
+  it('fails once the client has been disconnected for longer than the grace', () => {
+    let connected = true;
+    let time = 0;
+    const isAlive = createLiveness(() => connected, 1000, () => time);
+
+    connected = false;
+    time = 1000;
+    expect(isAlive()).toBe(true);
+    time = 1001;
+    expect(isAlive()).toBe(false);
+
+    connected = true;
+    expect(isAlive()).toBe(true);
   });
 });

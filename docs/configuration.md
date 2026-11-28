@@ -41,6 +41,9 @@ LemonLDAP::NG has to trace users by lowercased email address, for example `whatT
 ## Running it
 
 - The Docker image runs `node dist/index.js` as the `node` user.
-- `GET /healthz` answers 200 while the RabbitMQ connection is up, 503 otherwise.
+- `GET /healthz` answers 200 while the RabbitMQ connection is up, 503 otherwise. Use it for readiness.
+- `GET /livez` answers 503 once the connection has been down for more than 10 minutes. Use it for liveness, so a client stuck disconnected gets restarted.
+  - A broker outage longer than that restarts the pod too. A restarted pod gives up after 5 connection attempts 5 seconds apart, so it goes into CrashLoopBackOff until the broker is back, and Kubernetes backoff can delay its return by a few minutes.
+  - A subscription that keeps failing to restore while the connection stays up does not fail the probe; the client retries it every minute at most.
 - On `SIGTERM` or `SIGINT` the service waits up to 5 seconds for in-flight messages, closes the connection and exits. A message still unacknowledged at that point is redelivered.
 - `RABBITMQ_URL` and `LLNG_ADMIN_PASSWORD` are secrets.
