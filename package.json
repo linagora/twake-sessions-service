@@ -1,6 +1,6 @@
 {
   "name": "twake-sessions-service",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ends a user's LemonLDAP::NG sessions when a RabbitMQ message names that user",
   "type": "module",
   "private": true,
