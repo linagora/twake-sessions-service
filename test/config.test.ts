@@ -19,6 +19,7 @@ describe('loadConfig', () => {
     ]);
     expect(config.llng).toMatchObject({
       managerUrl: 'https://manager.example.com',
+      authChoice: '1_LDAP',
       cookieName: 'lemonldap',
       maxPasses: 3,
     });
@@ -33,10 +34,12 @@ describe('loadConfig', () => {
         { exchange: 'events', routingKey: 'user.deleted', queue: 'q1', emailField: 'mail' },
         { exchange: 'events', routingKey: 'user.disabled', queue: 'q2' },
       ]),
+      LLNG_AUTH_CHOICE: '2_LDAP',
       SESSIONS_MAX_PASSES: '5',
     });
 
     expect(config.subscriptions.map(subscription => subscription.emailField)).toEqual(['mail', 'email']);
+    expect(config.llng.authChoice).toBe('2_LDAP');
     expect(config.llng.maxPasses).toBe(5);
   });
 

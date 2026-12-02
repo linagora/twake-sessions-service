@@ -38,6 +38,7 @@ const envSchema = z.object({
   LLNG_PORTAL_URL: url,
   LLNG_ADMIN_USER: text,
   LLNG_ADMIN_PASSWORD: text,
+  LLNG_AUTH_CHOICE: text.default('1_LDAP'),
   LLNG_COOKIE_NAME: text.default('lemonldap'),
   SESSIONS_MAX_PASSES: count(3),
 
@@ -70,6 +71,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       portalUrl: values.LLNG_PORTAL_URL,
       adminUser: values.LLNG_ADMIN_USER,
       adminPassword: values.LLNG_ADMIN_PASSWORD,
+      authChoice: values.LLNG_AUTH_CHOICE,
       cookieName: values.LLNG_COOKIE_NAME,
       maxPasses: values.SESSIONS_MAX_PASSES,
     },

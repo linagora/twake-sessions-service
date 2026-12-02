@@ -7,6 +7,7 @@ const config = {
   portalUrl: 'https://auth.example.com',
   adminUser: 'admin',
   adminPassword: 'secret',
+  authChoice: 'ldap-choice',
   cookieName: 'lemonldap',
   maxPasses: 2,
 };
@@ -149,6 +150,20 @@ describe('LlngManager.endSessions', () => {
     expect(calls.filter(call => call === 'POST /')).toHaveLength(1);
     const managerCall = fetchMock.mock.calls.find(([input]) => String(input).includes('manager.psgi'));
     expect(managerCall?.[1]?.headers).toMatchObject({ Cookie: 'lemonldap=admin-cookie' });
+  });
+
+  it('names the authentication choice when logging in to the portal', async () => {
+    const { fetchMock } = mockFetch({ [GLOBAL]: [() => list()], [OFFLINE]: [() => list()] });
+
+    await manager.endSessions('alice@example.com');
+
+    const login = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(Object.fromEntries(login?.[1]?.body as URLSearchParams)).toEqual({
+      user: 'admin',
+      password: 'secret',
+      lmAuth: 'ldap-choice',
+      token: 't',
+    });
   });
 
   it('throws when the portal login fails, and retries the login next time', async () => {

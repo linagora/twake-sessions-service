@@ -28,6 +28,7 @@ SUBSCRIPTIONS='[
 - `LLNG_MANAGER_URL` (required): base URL of the manager.
 - `LLNG_PORTAL_URL` (required): base URL of the portal, used to log in.
 - `LLNG_ADMIN_USER`, `LLNG_ADMIN_PASSWORD` (required): an account allowed to use the manager's sessions API.
+- `LLNG_AUTH_CHOICE`: the portal's authentication choice the admin account logs in with, sent as `lmAuth`, `1_LDAP` by default.
 - `LLNG_COOKIE_NAME`: the SSO cookie name, `lemonldap` by default.
 - `SESSIONS_MAX_PASSES`: rounds of deletes before a message fails, 3 by default.
 
