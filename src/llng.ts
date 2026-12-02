@@ -113,6 +113,8 @@ export class LlngManager {
     const form = new URLSearchParams({
       user: this.config.adminUser,
       password: this.config.adminPassword,
+      // A portal offering several authentication choices ignores credentials sent without one.
+      lmAuth: this.config.authChoice,
     });
     if (token) {
       form.set('token', token);
